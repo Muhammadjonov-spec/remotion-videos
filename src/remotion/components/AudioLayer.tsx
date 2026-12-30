@@ -31,9 +31,10 @@ function resolveAudioSrc(rawSrc: string): string {
     return rawSrc;
   }
   let relPath = rawSrc;
-  if (rawSrc.includes("create_test")) {
-    const idx = rawSrc.indexOf("create_test");
-    relPath = rawSrc.substring(idx + "create_test".length);
+  if (rawSrc.includes("/public/")) {
+    relPath = rawSrc.split("/public/")[1] || rawSrc;
+  } else if (rawSrc.includes("\\public\\")) {
+    relPath = rawSrc.split("\\public\\")[1] || rawSrc;
   }
   relPath = relPath.replace(/^[\\/]+/, "").replace(/\\/g, "/");
   return staticFile(relPath);

@@ -425,7 +425,7 @@ export const StyledTopHeader: React.FC<{
   style: StylePreset;
   topicTitle?: string | undefined;
   accountHandle?: string | undefined;
-}> = ({ style, topicTitle, accountHandle = "@creator" }) => {
+}> = ({ style, topicTitle, accountHandle = "@muhammadjonov.tech" }) => {
   const hasTopic = Boolean(topicTitle && topicTitle.trim().length > 0);
   const pillBg =
     style.themeMode === "dark"

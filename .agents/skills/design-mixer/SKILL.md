@@ -8,7 +8,7 @@ description: Choose the visual style and scene-by-scene layout for a short video
 Har bir sahna uchun beshta mustaqil tanlov bor: **uslub (`01–10`)**, **sahna shabloni (`template`)**, **fon naqshi (`backdropPattern`)**, **kadr kompozitsiyasi** va **o‘tish/harakat (`motion.preset`)**. Bu skill ularni ssenariy ma’nosiga qarab tanlaydi va to‘liq renderdan avval rejasini jadval ko‘rinishida ko‘rsatadi.
 
 ## Loyiha sozlamalari (avtomatik qo‘llanadi)
-**Mavjud 10 ta o‘rnatilgan uslub ([src/dna/animation-styles.json](file:///d:/flow_videos/create_test/src/dna/animation-styles.json)):**
+**Mavjud 10 ta o‘rnatilgan uslub ([src/dna/animation-styles.json](src/dna/animation-styles.json)):**
 - `01-glow-sketch` (`dark`, `spotlight-grid`, `#38BDF8`) — texnologik eskiz va nurli vektor chiziqlar
 - `02-comic-art` (`light`, `halftone`, `#EF4444`) — qalin komiks kontur, halftone va keskin soya (`snappy`)
 - `03-lego-style` (`light`, `brick-studs`, `#DC2626`) — modulli konstruktor bloklari (`bouncy`, 2D/3D gibrid)
@@ -20,7 +20,7 @@ Har bir sahna uchun beshta mustaqil tanlov bor: **uslub (`01–10`)**, **sahna s
 - `09-cgi-motion` (`dark`, `spotlight`, `#F59E0B`) — to‘q studiya foni, shisha-kartochka va oltin-amber urg‘u
 - `10-explainer-3d` (`light`, `isometric`, `#4F46E5`) — izometrik qatlamli studiya foni va hajmli soyalar (`bouncy`)
 
-**Mavjud sahna shablonlari ([src/pipeline/reels/StyledScenes.tsx](file:///d:/flow_videos/create_test/src/pipeline/reels/StyledScenes.tsx)):**
+**Mavjud sahna shablonlari ([src/pipeline/reels/StyledScenes.tsx](src/pipeline/reels/StyledScenes.tsx)):**
 - Universal shablonlar: `generic-headline`, `generic-contrast`, `generic-stat`
 - Maxsus ritm shablonlari: `s01_shock_90` .. `s15_save_bookmark`, `s16_comment_cta`
 - Doimiy narsalar: bir xil o‘zbekcha taglavha (`words` karaokesi), `1080×1920` UI xavfsiz zonasi, yagona `hero` urg‘u rangi.

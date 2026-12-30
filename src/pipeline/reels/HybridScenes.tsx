@@ -248,6 +248,12 @@ export function renderHybridTemplate(
           />
         </div>
         <SvgLayer style={style}>
+          {style.id === "02-comic-art" && (
+            <>
+              <rect x="112" y="554" width="876" height="820" rx="24" fill="#111111" />
+              <rect x="98" y="540" width="876" height="820" rx="24" fill="#FFFFFF" stroke="#111111" strokeWidth="7" />
+            </>
+          )}
           {paths.map((pItem, idx) => {
             const delay = pItem.delay ?? idx * 4;
             const draw = interpolate(frame, [delay, Math.max(delay + 12, Math.min(dur - 8, delay + 28))], [0, 1], {
@@ -261,8 +267,8 @@ export function renderHybridTemplate(
                 d={pItem.d}
                 fill="none"
                 stroke={pItem.highlight ? style.colors.hero : style.colors.ink}
-                strokeWidth={pItem.highlight ? 7 : 4.5}
-                strokeDasharray={pItem.dashed ? "10 10" : "1200"}
+                strokeWidth={pItem.highlight ? (style.id === "02-comic-art" ? 10 : 7) : style.id === "02-comic-art" ? 7 : 4.5}
+                strokeDasharray={pItem.dashed ? "12 10" : "1200"}
                 strokeDashoffset={pItem.dashed ? 0 : 1200 * (1 - draw)}
                 opacity={pItem.dashed ? draw * 0.85 : 1}
                 strokeLinecap="round"
@@ -299,15 +305,18 @@ export function renderHybridTemplate(
                   stroke={style.colors.surface}
                   strokeWidth="3.5"
                 />
+                {style.stroke.hardShadow && (
+                  <rect x={bx + 7} y={by + 7} width={boxW} height={boxH} rx="14" fill="#111111" />
+                )}
                 <rect
                   x={bx}
                   y={by}
                   width={boxW}
                   height={boxH}
                   rx="14"
-                  fill={isHero ? style.colors.hero : style.colors.surface}
-                  stroke={isHero ? style.colors.hero : style.colors.ink}
-                  strokeWidth="2.5"
+                  fill={isHero ? style.colors.hero : style.id === "02-comic-art" ? "#FACC15" : style.colors.surface}
+                  stroke="#111111"
+                  strokeWidth={style.stroke.hardShadow ? "4.5" : "2.5"}
                 />
                 <text
                   x={bx + boxW / 2}
@@ -324,7 +333,7 @@ export function renderHybridTemplate(
                     x={bx + boxW / 2}
                     y={by + 60}
                     textAnchor="middle"
-                    fill={isHero ? "rgba(255,255,255,0.9)" : style.colors.muted}
+                    fill={isHero ? "rgba(255,255,255,0.9)" : style.id === "02-comic-art" ? "#111111" : style.colors.muted}
                     fontFamily={MINIMAL_THEME.fonts.body}
                     fontSize="18"
                     fontWeight="700"

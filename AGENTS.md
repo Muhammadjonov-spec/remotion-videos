@@ -1,4 +1,4 @@
-# AGENTS.md — Universal AI Agent Instructions (`flow-reels-mcp`)
+# AGENTS.md — Universal AI Agent Instructions (`remotion-videos`)
 
 This repository is designed for AI coding agents (**Antigravity**, **Claude Code**, **OpenAI Codex**, **OpenCode**, **Cursor**) to produce crisp, non-generic `1080×1920` (30fps) short videos with Remotion + broadcast audio mastering.
 

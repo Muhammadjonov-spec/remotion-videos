@@ -103,7 +103,7 @@ const TOOLS: Tool[] = [
         slug: { type: "string", description: "Episode slug (e.g., battery_myth)" },
         styleId: { type: "string", description: "Style preset id (e.g., 08-minimal-line, 01-glow-sketch)" },
         topicTitle: { type: "string", description: "Persistent header topic badge text" },
-        accountHandle: { type: "string", description: "Creator handle (defaults to @creator)" },
+        accountHandle: { type: "string", description: "Creator handle (defaults to @muhammadjonov.tech)" },
         voiceFile: { type: "string", description: "Optional input voice file path" },
         keepRanges: { type: "string", description: "Optional keep-ranges string" },
         phrases: {
@@ -161,7 +161,7 @@ const TOOLS: Tool[] = [
 export async function createMcpServer(): Promise<Server> {
   const server = new Server(
     {
-      name: "flow-reels-mcp",
+      name: "remotion-videos",
       version: "2.0.0",
     },
     {
@@ -235,7 +235,7 @@ export async function createMcpServer(): Promise<Server> {
         job: slug,
         styleId: String(a.styleId || "08-minimal-line"),
         topicTitle: String(a.topicTitle || "HOW IT WORKS"),
-        accountHandle: String(a.accountHandle || process.env.REELS_ACCOUNT_HANDLE || "@creator"),
+        accountHandle: String(a.accountHandle || process.env.REELS_ACCOUNT_HANDLE || "@muhammadjonov.tech"),
         voiceFile: String(a.voiceFile || `inputs/${slug}.ogg`),
         keepRanges: String(a.keepRanges || ""),
         phrases: Array.isArray(a.phrases) ? a.phrases : [],
@@ -348,7 +348,7 @@ export async function startMcpServer(): Promise<void> {
   const server = await createMcpServer();
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error("[MCP] flow-reels-mcp v2.0 connected via StdioServerTransport.");
+  console.error("[MCP] remotion-videos MCP v2.0 connected via StdioServerTransport.");
 }
 
 if (require.main === module) {

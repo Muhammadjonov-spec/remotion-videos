@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "flow-reels": {
+    "remotion-videos": {
       "command": "node",
       "args": ["dist/src/mcp/server.js"]
     }

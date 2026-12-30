@@ -1,7 +1,15 @@
 {
-  "name": "flow-reels-mcp",
+  "name": "remotion-videos",
   "version": "1.0.0",
-  "description": "Cross-platform Remotion + Audio Mastering + MCP video engine for AI coding agents (Antigravity, Claude Code, Codex, OpenCode)",
+  "description": "Cross-platform Remotion + Broadcast Audio Mastering + MCP video engine for AI coding agents (Antigravity, Claude Code, Codex, OpenCode)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Muhammadjonov-spec/remotion-videos.git"
+  },
+  "homepage": "https://sardorbekcoder.uz",
+  "bugs": {
+    "url": "https://github.com/Muhammadjonov-spec/remotion-videos/issues"
+  },
   "private": false,
   "main": "dist/index.js",
   "scripts": {
@@ -25,7 +33,7 @@
     "mcp-server",
     "typescript"
   ],
-  "author": "Flow Reels MCP Contributors",
+  "author": "Sardorbek Muhammadjonov <muhammadjonovsardorbek07@gmail.com> (https://sardorbekcoder.uz)",
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.6.0",

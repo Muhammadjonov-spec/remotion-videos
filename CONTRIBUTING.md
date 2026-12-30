@@ -1,9 +1,9 @@
-# Contributing to Flow Reels MCP
+# Contributing to Remotion Videos (`remotion-videos`)
 
 We welcome pull requests for new style presets, subtitle exporters (`.srt`/`.vtt`), Whisper word alignment, and cross-platform bug fixes!
 
 ## Development Workflow
-1. Fork the repository and create a topic branch off `main` (e.g. `feat/srt-export`).
+1. Fork [`Muhammadjonov-spec/remotion-videos`](https://github.com/Muhammadjonov-spec/remotion-videos) and create a topic branch off `main` (e.g. `feat/srt-export`).
 2. Keep commits small, focused, and atomic using Conventional Commits (`feat:`, `fix:`, `docs:`, `ci:`).
 3. Ensure checks pass locally before opening a PR:
    ```bash

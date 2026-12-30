@@ -1,9 +1,9 @@
 {
   "mcpServers": {
-    "flow-reels": {
+    "remotion-videos": {
       "command": "node",
-      "args": ["/path/to/flow-reels-mcp/dist/src/mcp/server.js"],
-      "cwd": "/path/to/flow-reels-mcp"
+      "args": ["/path/to/remotion-videos/dist/src/mcp/server.js"],
+      "cwd": "/path/to/remotion-videos"
     }
   }
 }

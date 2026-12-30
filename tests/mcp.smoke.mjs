@@ -67,7 +67,7 @@ try {
     },
   });
   const initRes = await waitForId(1);
-  assert.equal(initRes.result?.serverInfo?.name, "flow-reels-mcp");
+  assert.equal(initRes.result?.serverInfo?.name, "remotion-videos");
 
   send({ jsonrpc: "2.0", method: "notifications/initialized" });
   send({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} });

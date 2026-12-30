@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "[flow-reels-mcp] Installing Node & Python dependencies for $(uname -s)..."
+echo "[remotion-videos] Installing Node & Python dependencies for $(uname -s)..."
 
 if ! command -v node >/dev/null 2>&1; then
   echo "Error: Node.js (>= 18) is required. Install from https://nodejs.org/"
@@ -35,4 +35,4 @@ fi
 node scripts/generate_minimal_sfx.js
 npm run build
 
-echo "[flow-reels-mcp] Setup complete! Run: npm run workflow:styles"
+echo "[remotion-videos] Setup complete! Run: npm run workflow:styles"
