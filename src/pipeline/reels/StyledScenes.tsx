@@ -251,8 +251,8 @@ const RenderSceneTemplate: React.FC<{
       const starPts: string[] = [];
       for (let i = 0; i < 16; i++) {
         const ang = (i * Math.PI) / 8;
-        const r = i % 2 === 0 ? 185 : 138;
-        starPts.push(`${(540 + Math.cos(ang) * r).toFixed(1)},${(510 + Math.sin(ang) * r).toFixed(1)}`);
+        const r = i % 2 === 0 ? 156 : 116;
+        starPts.push(`${(540 + Math.cos(ang) * r).toFixed(1)},${(456 + Math.sin(ang) * r).toFixed(1)}`);
       }
       return (
         <SceneWrap dur={dur} noExit={sc.index === 1}>
@@ -261,22 +261,27 @@ const RenderSceneTemplate: React.FC<{
               <polygon points={starPts.join(" ")} fill="#FACC15" stroke="#111111" strokeWidth="6" strokeLinejoin="round" />
             </SvgLayer>
           )}
-          <div style={{ position: "absolute", top: 260, left: 76, right: 76, textAlign: "center" }}>
-            <div style={{ display: isComic ? "inline-block" : "block", backgroundColor: isComic ? "#FFFFFF" : "transparent", border: isComic ? "4px solid #111111" : "none", boxShadow: isComic ? "5px 5px 0 #111111" : "none", padding: isComic ? "6px 22px" : 0, borderRadius: 10, fontFamily: MINIMAL_THEME.fonts.body, fontSize: 30, fontWeight: 800, letterSpacing: "0.08em", color: isComic ? "#111111" : style.colors.muted }}>
+          <div style={{ position: "absolute", top: 235, left: 76, right: 76, textAlign: "center" }}>
+            <div style={{ display: isComic ? "inline-block" : "block", backgroundColor: isComic ? "#FFFFFF" : "transparent", border: isComic ? "4px solid #111111" : "none", boxShadow: isComic ? "5px 5px 0 #111111" : "none", padding: isComic ? "6px 22px" : 0, borderRadius: 10, fontFamily: MINIMAL_THEME.fonts.body, fontSize: 28, fontWeight: 800, letterSpacing: "0.08em", color: isComic ? "#111111" : style.colors.muted }}>
               {sanitizeUzbek(sc.subtitle || "1-HAFTA NATIJASI")}
             </div>
-            <div style={{ fontFamily: MINIMAL_THEME.fonts.display, fontSize: 170, lineHeight: 1.0, color: isComic ? "#EF4444" : style.colors.ink, textShadow: isComic ? "6px 6px 0 #111111" : undefined, marginTop: isComic ? 52 : 18, transform: `scale(${interpolate(p, [0, 1], [0.92, 1])})` }}>
+            <div style={{ fontFamily: MINIMAL_THEME.fonts.display, fontSize: isComic ? 148 : 170, lineHeight: 1.0, color: isComic ? "#EF4444" : style.colors.ink, textShadow: isComic ? "5px 5px 0 #111111" : undefined, marginTop: isComic ? 86 : 18, transform: `scale(${interpolate(p, [0, 1], [0.92, 1])})` }}>
               {sanitizeUzbek(sc.statValue || "0.00")}
             </div>
-            <div style={{ fontFamily: isComic ? MINIMAL_THEME.fonts.display : MINIMAL_THEME.fonts.serif, fontStyle: isComic ? "normal" : "italic", fontSize: 42, color: isComic ? "#111111" : style.colors.hero, marginTop: isComic ? 68 : 18 }}>
+            <div style={{ display: isComic ? "inline-block" : "block", backgroundColor: isComic ? "#FFFFFF" : "transparent", border: isComic ? "4px solid #111111" : "none", boxShadow: isComic ? "5px 5px 0 #111111" : "none", borderRadius: 12, padding: isComic ? "10px 26px" : 0, fontFamily: isComic ? MINIMAL_THEME.fonts.display : MINIMAL_THEME.fonts.serif, fontStyle: isComic ? "normal" : "italic", fontSize: isComic ? 38 : 42, color: isComic ? "#111111" : style.colors.hero, marginTop: isComic ? 115 : 18 }}>
               {sanitizeUzbek(sc.title || "noldek ko‘rinadi")}
             </div>
           </div>
           <SvgLayer style={style}>
-            {isComic && <rect x="145" y="795" width="790" height="445" rx="22" fill="#FFFFFF" stroke="#111111" strokeWidth="7" />}
-            <path d="M240,1080 A300,300 0 0,1 840,1080" fill="none" stroke={isComic ? "#E5E7EB" : style.colors.faint} strokeWidth={isComic ? "22" : "10"} strokeLinecap="round" />
-            <line x1="540" y1="1080" x2={280 + wobble} y2={1068 - Math.abs(wobble) * 3} stroke={style.colors.hero} strokeWidth={isComic ? "12" : "7"} strokeLinecap="round" />
-            <circle cx="540" cy="1080" r={isComic ? "22" : "16"} fill={style.colors.ink} />
+            {isComic && (
+              <>
+                <rect x="155" y="794" width="780" height="450" rx="22" fill="#111111" />
+                <rect x="145" y="784" width="780" height="450" rx="22" fill="#FFFFFF" stroke="#111111" strokeWidth="7" />
+              </>
+            )}
+            <path d="M270,1150 A270,270 0 0,1 810,1150" fill="none" stroke={isComic ? "#E5E7EB" : style.colors.faint} strokeWidth={isComic ? "22" : "10"} strokeLinecap="round" />
+            <line x1="540" y1="1150" x2={305 + wobble} y2={1138 - Math.abs(wobble) * 3} stroke={style.colors.hero} strokeWidth={isComic ? "12" : "7"} strokeLinecap="round" />
+            <circle cx="540" cy="1150" r={isComic ? "22" : "16"} fill={style.colors.ink} />
           </SvgLayer>
         </SceneWrap>
       );

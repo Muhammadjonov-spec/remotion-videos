@@ -534,12 +534,12 @@ export const StyleShowcaseScene: React.FC<{
             <ellipse cx="485" cy="725" rx="46" ry="26" fill="rgba(255,255,255,0.45)" transform="rotate(-24 485 725)" />
 
             {/* Frosted Glassmorphic Studio Plinth */}
-            <rect x="175" y="1035" width="730" height="225" rx="36" fill="rgba(255,255,255,0.06)" stroke="rgba(245,158,11,0.5)" strokeWidth="2.5" />
-            <line x1="215" y1="1037" x2="865" y2="1037" stroke="rgba(255,255,255,0.55)" strokeWidth="2" />
-            <text x="540" y="1132" textAnchor="middle" fill="#F59E0B" fontFamily={MINIMAL_THEME.fonts.display} fontSize="88">
+            <rect x="135" y="1035" width="810" height="225" rx="36" fill="rgba(255,255,255,0.06)" stroke="rgba(245,158,11,0.5)" strokeWidth="2.5" />
+            <line x1="185" y1="1037" x2="895" y2="1037" stroke="rgba(255,255,255,0.55)" strokeWidth="2" />
+            <text x="540" y="1128" textAnchor="middle" fill="#F59E0B" fontFamily={MINIMAL_THEME.fonts.display} fontSize="66">
               90% EXIT EARLY
             </text>
-            <text x="540" y="1205" textAnchor="middle" fill="#CBD5E1" fontFamily={MINIMAL_THEME.fonts.body} fontSize="30" fontWeight="600">
+            <text x="540" y="1198" textAnchor="middle" fill="#CBD5E1" fontFamily={MINIMAL_THEME.fonts.body} fontSize="28" fontWeight="600">
               Before the volumetric breakthrough renders
             </text>
           </SvgLayer>
