@@ -17,10 +17,11 @@ import math
 import os
 import subprocess
 import sys
+import tempfile
 import wave
 from pathlib import Path
 
-os.environ.setdefault("PYTHONPYCACHEPREFIX", "D:/caches/pycache")
+os.environ.setdefault("PYTHONPYCACHEPREFIX", str(Path(tempfile.gettempdir()) / "flow_reels_pycache"))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src" / "voice"))
 
 import numpy as np

@@ -15,33 +15,42 @@ Gracefully creates a clean baseline speaker sample if input is missing.
 import os
 import sys
 import math
+import shutil
 import struct
 import argparse
 import subprocess
+import tempfile
 from pathlib import Path
 
-# Force all Python caches to D: drive
-os.environ.setdefault("PYTHONPYCACHEPREFIX", "D:/caches/pycache")
+os.environ.setdefault("PYTHONPYCACHEPREFIX", str(Path(tempfile.gettempdir()) / "flow_reels_pycache"))
 
 def find_ffmpeg_binary() -> str:
-    """Locate ffmpeg binary in environment, Remotion node_modules, or PATH."""
+    """Locate ffmpeg binary across Remotion compositor packages or system PATH."""
     env_path = os.environ.get("FFMPEG_PATH")
     if env_path and os.path.isfile(env_path):
         return env_path
 
-    # Candidate locations
-    cwd = Path.cwd()
-    candidates = [
-        cwd / "node_modules" / "@remotion" / "compositor-win32-x64-msvc" / "ffmpeg.exe",
-        Path(__file__).resolve().parent.parent.parent / "node_modules" / "@remotion" / "compositor-win32-x64-msvc" / "ffmpeg.exe",
-        cwd / "node_modules" / "@remotion" / "compositor-linux-x64-gnu" / "ffmpeg",
-        cwd / "node_modules" / "@remotion" / "compositor-darwin-x64" / "ffmpeg",
-        cwd / "node_modules" / "@remotion" / "compositor-darwin-arm64" / "ffmpeg",
+    # Candidate locations across win32, linux (x64/arm64), and macOS (x64/arm64)
+    repo_root = Path(__file__).resolve().parent.parent.parent
+    roots = [Path.cwd(), repo_root]
+    compositor_bins = [
+        ("compositor-win32-x64-msvc", "ffmpeg.exe"),
+        ("compositor-linux-x64-gnu", "ffmpeg"),
+        ("compositor-linux-x64-musl", "ffmpeg"),
+        ("compositor-linux-arm64-gnu", "ffmpeg"),
+        ("compositor-linux-arm64-musl", "ffmpeg"),
+        ("compositor-darwin-x64", "ffmpeg"),
+        ("compositor-darwin-arm64", "ffmpeg"),
     ]
+    for base in roots:
+        for pkg, exe in compositor_bins:
+            candidate = base / "node_modules" / "@remotion" / pkg / exe
+            if candidate.is_file():
+                return str(candidate)
 
-    for candidate in candidates:
-        if candidate.is_file():
-            return str(candidate)
+    which_ffmpeg = shutil.which("ffmpeg")
+    if which_ffmpeg:
+        return which_ffmpeg
 
     return "ffmpeg"
 
