@@ -507,9 +507,10 @@ const RenderSceneTemplate: React.FC<{
     }
 
     case "generic-stat": {
-      const p = spring({ frame, fps, config: spCfg });
+      const rawP = spring({ frame, fps, config: spCfg });
+      const p = sc.index === 1 ? 0.92 + 0.08 * rawP : rawP;
       return (
-        <SceneWrap dur={dur}>
+        <SceneWrap dur={dur} noExit={sc.index === 1}>
           <div style={{ position: "absolute", top: 380, left: 80, right: 80, display: "flex", flexDirection: "column", alignItems: "center", gap: 28, opacity: p, transform: `translateY(${interpolate(p, [0, 1], [28, 0])}px) scale(${interpolate(p, [0, 1], [0.94, 1])})` }}>
             <StyledCardBox style={style}>
               <div style={{ fontFamily: MINIMAL_THEME.fonts.body, fontSize: 28, fontWeight: 700, letterSpacing: "0.08em", color: style.colors.muted }}>
@@ -528,18 +529,20 @@ const RenderSceneTemplate: React.FC<{
     }
 
     case "generic-contrast": {
-      const p = spring({ frame, fps, config: spCfg });
+      const rawP = spring({ frame, fps, config: spCfg });
+      const p = sc.index === 1 ? 0.92 + 0.08 * rawP : rawP;
+      const isUz = /[o‘g‘]|oldin|natija|qadam/i.test(`${sc.title || ""} ${sc.leftLabel || ""} ${sc.rightLabel || ""}`);
       return (
-        <SceneWrap dur={dur}>
+        <SceneWrap dur={dur} noExit={sc.index === 1}>
           <div style={{ position: "absolute", top: 310, left: 76, right: 76, textAlign: "center" }}>
-            <StyledWordHeadline text={sc.title || "Farq nimada?"} style={style} highlightWord={sc.highlightWord} fontSize={66} />
+            <StyledWordHeadline text={sc.title || "Difference"} style={style} highlightWord={sc.highlightWord} fontSize={66} immediate={sc.index === 1} />
             <div style={{ display: "flex", gap: 24, marginTop: 70, opacity: p, transform: `translateY(${interpolate(p, [0, 1], [26, 0])}px)` }}>
               <div style={{ flex: 1, padding: "42px 26px", borderRadius: style.stroke.cardRadius, border: `${style.stroke.borderWidth}px solid ${style.colors.faint}`, backgroundColor: style.colors.surface }}>
-                <div style={{ fontFamily: MINIMAL_THEME.fonts.body, fontSize: 24, fontWeight: 700, color: style.colors.muted }}>OLDIN</div>
+                <div style={{ fontFamily: MINIMAL_THEME.fonts.body, fontSize: 24, fontWeight: 700, color: style.colors.muted }}>{isUz ? "OLDIN" : "BEFORE"}</div>
                 <div style={{ fontFamily: MINIMAL_THEME.fonts.display, fontSize: 40, color: style.colors.muted, marginTop: 14 }}>{sanitizeUzbek(sc.leftLabel || "0×")}</div>
               </div>
               <div style={{ flex: 1, padding: "42px 26px", borderRadius: style.stroke.cardRadius, border: `${style.stroke.borderWidth}px solid ${style.colors.ink}`, backgroundColor: style.colors.surface, boxShadow: style.stroke.hardShadow ? `8px 8px 0px ${style.colors.ink}` : `0 18px 40px ${style.colors.heroSoft}` }}>
-                <div style={{ fontFamily: MINIMAL_THEME.fonts.body, fontSize: 24, fontWeight: 700, color: style.colors.hero }}>NATIJA</div>
+                <div style={{ fontFamily: MINIMAL_THEME.fonts.body, fontSize: 24, fontWeight: 700, color: style.colors.hero }}>{isUz ? "NATIJA" : "RESULT"}</div>
                 <div style={{ fontFamily: MINIMAL_THEME.fonts.display, fontSize: 40, color: style.colors.ink, marginTop: 14 }}>{sanitizeUzbek(sc.rightLabel || "37×")}</div>
               </div>
             </div>
@@ -570,17 +573,18 @@ const RenderSceneTemplate: React.FC<{
     default: {
       const cardP = spring({ frame, fps, config: spCfg });
       const pillP = spring({ frame: Math.max(0, frame - 14), fps, config: spCfg });
-      const isKeywordCta = Boolean(sc.badgeText || sc.leftLabel === "OBUNA BO\u2018LING");
+      const isUzCta = /obuna|izoh|komment|do\u2018st/i.test(`${sc.leftLabel || ""} ${sc.title || ""} ${sc.badgeText || ""}`);
+      const isKeywordCta = Boolean(sc.badgeText || sc.leftLabel === "OBUNA BO\u2018LING" || sc.leftLabel === "SUBSCRIBE");
       return (
         <SceneWrap dur={dur} noExit>
           <div style={{ position: "absolute", top: 470, left: 80, right: 80, display: "flex", flexDirection: "column", alignItems: "center", gap: 32 }}>
             <div style={{ width: "100%", opacity: cardP, transform: `translateY(${interpolate(cardP, [0, 1], [28, 0])}px) scale(${interpolate(cardP, [0, 1], [0.94, 1])})` }}>
               <StyledCardBox style={style}>
                 <div style={{ fontFamily: MINIMAL_THEME.fonts.body, fontSize: 28, fontWeight: 700, letterSpacing: "0.08em", color: style.colors.muted }}>
-                  {sanitizeUzbek(sc.subtitle || "BUGUNGI QADAM")}
+                  {sanitizeUzbek(sc.subtitle || "NEXT STEP")}
                 </div>
                 <div style={{ fontFamily: MINIMAL_THEME.fonts.display, fontSize: 54, lineHeight: 1.15, color: style.colors.ink, marginTop: 16 }}>
-                  {sanitizeUzbek(sc.title || "Kommentga yozing:")}
+                  {sanitizeUzbek(sc.title || "Comment below:")}
                 </div>
                 {isKeywordCta ? (
                   <>
@@ -597,7 +601,7 @@ const RenderSceneTemplate: React.FC<{
                         letterSpacing: "0.06em",
                       }}
                     >
-                      {sanitizeUzbek(sc.rightLabel || "SXEMA")}
+                      {sanitizeUzbek(sc.rightLabel || "START")}
                     </div>
                     {sc.badgeText && (
                       <div style={{ fontFamily: MINIMAL_THEME.fonts.body, fontSize: 28, fontWeight: 600, color: style.colors.ink, marginTop: 20 }}>
@@ -607,7 +611,7 @@ const RenderSceneTemplate: React.FC<{
                   </>
                 ) : (
                   <div style={{ fontFamily: MINIMAL_THEME.fonts.serif, fontStyle: "italic", fontSize: 58, color: style.colors.hero, marginTop: 8 }}>
-                    {sanitizeUzbek(sc.rightLabel || "kommentga yozing")}
+                    {sanitizeUzbek(sc.rightLabel || "comment below")}
                   </div>
                 )}
               </StyledCardBox>
@@ -615,10 +619,10 @@ const RenderSceneTemplate: React.FC<{
 
             <div style={{ opacity: pillP, transform: `translateY(${interpolate(pillP, [0, 1], [18, 0])}px)`, display: "flex", gap: 18 }}>
               <div style={{ padding: "18px 34px", borderRadius: 999, backgroundColor: style.colors.ink, fontFamily: MINIMAL_THEME.fonts.display, fontSize: 26, color: style.colors.bg }}>
-                {sanitizeUzbek(sc.leftLabel || (isKeywordCta ? "OBUNA BO\u2018LING" : "SAQLASH"))}
+                {sanitizeUzbek(sc.leftLabel || (isKeywordCta ? (isUzCta ? "OBUNA BO\u2018LING" : "SUBSCRIBE") : "SAVE"))}
               </div>
               <div style={{ padding: "18px 34px", borderRadius: 999, border: `2px solid ${style.colors.ink}`, fontFamily: MINIMAL_THEME.fonts.display, fontSize: 26, color: style.colors.ink }}>
-                {sanitizeUzbek(isKeywordCta ? "DO\u2018STGA YUBORING" : "KOMMENT \u2193")}
+                {sanitizeUzbek(isKeywordCta ? (isUzCta ? "DO\u2018STGA YUBORING" : "SHARE TO A FRIEND") : "COMMENT \u2193")}
               </div>
             </div>
           </div>
