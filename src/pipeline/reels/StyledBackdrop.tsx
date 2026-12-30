@@ -89,9 +89,9 @@ export const StyledBackdrop: React.FC<{ style: StylePreset; cameraPanX?: number 
         {style.id === "03-lego-style" && (
           <g>
             {[
-              { x: 64, y: 1580, w: 220, h: 78, fill: "#DC2626", studs: 3 },
-              { x: 300, y: 1620, w: 160, h: 78, fill: "#2563EB", studs: 2 },
-              { x: 760, y: 1600, w: 240, h: 78, fill: "#FACC15", studs: 3 },
+              { x: 64, y: 1705, w: 220, h: 78, fill: "#DC2626", studs: 3 },
+              { x: 300, y: 1735, w: 160, h: 78, fill: "#2563EB", studs: 2 },
+              { x: 760, y: 1715, w: 240, h: 78, fill: "#FACC15", studs: 3 },
             ].map((b, bi) => (
               <g key={bi} opacity={0.85}>
                 {Array.from({ length: b.studs }).map((_, si) => (
