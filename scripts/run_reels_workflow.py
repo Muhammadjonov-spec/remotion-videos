@@ -19,6 +19,7 @@ import asyncio
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -265,6 +266,38 @@ def resolve_episode_manifest(ep_arg: str) -> tuple[dict, str]:
     return data, str(data.get("job") or default_slug)
 
 
+def find_browser_executable() -> str | None:
+    """Locate Chrome/Chromium cleanly across Windows, macOS, and Linux, or None to let Remotion manage it."""
+    env_browser = os.environ.get("REMOTION_CHROME_EXECUTABLE", "").strip()
+    if env_browser and Path(env_browser).is_file():
+        return env_browser
+
+    if sys.platform == "win32":
+        candidates = [
+            Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe"),
+            Path(r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"),
+            Path(os.environ.get("LOCALAPPDATA", "")) / "Google" / "Chrome" / "Application" / "chrome.exe",
+        ]
+        for c in candidates:
+            if c.is_file():
+                return str(c)
+    elif sys.platform == "darwin":
+        candidates = [
+            Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
+            Path("/Applications/Chromium.app/Contents/MacOS/Chromium"),
+        ]
+        for c in candidates:
+            if c.is_file():
+                return str(c)
+    else:
+        for name in ("google-chrome", "chromium", "chromium-browser", "chrome"):
+            found = shutil.which(name)
+            if found:
+                return found
+
+    return None
+
+
 def clean_job_cache(job_cache_dir: Path):
     removed = 0
     for pattern in ("still_*.png", "tts_raw.wav", "verify_*.png"):
@@ -352,8 +385,8 @@ def run_workflow(args):
     print(f"[WORKFLOW] Props built: {len(scenes)} scenes, {len(words)} words, {total_frames} frames ({meta['totalSec']}s)")
 
     # 4. Verification Stills (Stage 4)
-    chrome = Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe")
-    browser_flag = [f"--browser-executable={chrome}"] if chrome.is_file() else []
+    browser_exe = find_browser_executable()
+    browser_flag = [f"--browser-executable={browser_exe}"] if browser_exe else []
     npx_bin = "npx.cmd" if os.name == "nt" else "npx"
 
     sample_frames = sorted(set([
@@ -400,7 +433,7 @@ def main():
     parser.add_argument("--scenes-json", default="", help="Optional custom scenes JSON array")
     parser.add_argument("--topic-title", default="", help="Persistent top topic header shown across the Reel")
     parser.add_argument("--account", default="", help="Account handle shown in top header (defaults to episode.json or REELS_ACCOUNT_HANDLE or @creator)")
-    parser.add_argument("--tts-voice", default="uz-UZ-SardorNeural", help="Uzbek Edge-TTS fallback voice if no --voice-file")
+    parser.add_argument("--tts-voice", default=os.environ.get("REELS_TTS_VOICE", "en-US-AndrewNeural"), help="Edge-TTS fallback voice if no --voice-file (e.g. en-US-AndrewNeural, uz-UZ-SardorNeural)")
     parser.add_argument("--stills-only", action="store_true", help="Render verification stills without encoding full MP4")
     parser.add_argument("--clean-cache", action="store_true", help="Remove temporary still_*.png / tts_raw.wav after MP4 render")
     args = parser.parse_args()
