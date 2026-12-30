@@ -1,0 +1,69 @@
+{
+  "job": "battery_myth",
+  "styleId": "08-minimal-line",
+  "topicTitle": "1% BATTERY MYTH",
+  "accountHandle": "@creator",
+  "voiceFile": "",
+  "keepRanges": "",
+  "phrases": [
+    "Why does your phone survive twenty minutes on 1% battery without dying?",
+    "It is not luck — phone makers intentionally hide a safety reserve below 1%.",
+    "Just like a car fuel light leaves emergency reserve in the tank, lithium batteries need a floor.",
+    "If a lithium-ion cell drops to true zero volts, chemical damage prevents it from ever charging again.",
+    "So 1% on screen is an early warning light, not true zero.",
+    "Subscribe for daily tech physics, send this to a friend who lives on 1%, and comment POWER for the full diagram!"
+  ],
+  "scenes": [
+    {
+      "id": "bm_01_hook",
+      "template": "generic-stat",
+      "phraseRange": [0, 0],
+      "subtitle": "HIDDEN BUFFER",
+      "statValue": "1%",
+      "title": "Why 1% lasts 20 minutes",
+      "highlightWord": "1%"
+    },
+    {
+      "id": "bm_02_contrast",
+      "template": "generic-contrast",
+      "phraseRange": [1, 2],
+      "title": "What 1% actually means",
+      "highlightWord": "actually",
+      "leftLabel": "Screen: 1%",
+      "rightLabel": "Real Cell: ~3.2V Buffer"
+    },
+    {
+      "id": "bm_03_diagram",
+      "template": "hybrid-diagram",
+      "phraseRange": [3, 3],
+      "title": "Why lithium batteries lock a floor",
+      "highlightWord": "floor",
+      "paths": [
+        { "d": "M180,680 L540,920 L860,940", "highlight": true, "delay": 0 },
+        { "d": "M540,920 Q720,1040 860,1220", "dashed": true, "delay": 8 }
+      ],
+      "nodes": [
+        { "x": 540, "y": 920, "label": "DISPLAY: 1%", "sublabel": "Protected safety cutoff", "active": true, "delay": 4 },
+        { "x": 800, "y": 1200, "label": "TRUE 0.0V", "sublabel": "Permanent cell damage", "active": false, "delay": 12 }
+      ]
+    },
+    {
+      "id": "bm_04_takeaway",
+      "template": "generic-headline",
+      "phraseRange": [4, 4],
+      "subtitle": "KEY TAKEAWAY",
+      "title": "1% is an early warning light, not true zero",
+      "highlightWord": "warning"
+    },
+    {
+      "id": "bm_05_cta",
+      "template": "s16_comment_cta",
+      "phraseRange": [5, 5],
+      "subtitle": "BATTERY PHYSICS",
+      "title": "Comment below:",
+      "rightLabel": "POWER",
+      "badgeText": "Get the battery care checklist",
+      "leftLabel": "SUBSCRIBE"
+    }
+  ]
+}
