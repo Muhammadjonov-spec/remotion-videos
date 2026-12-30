@@ -76,13 +76,103 @@ export const StyledBackdrop: React.FC<{ style: StylePreset; cameraPanX?: number 
         {pat === "scanlines" && <rect width="1080" height="1920" fill="url(#patScan)" opacity={0.6} />}
         {pat === "chalk-dust" && <rect width="1080" height="1920" fill="url(#patDots)" opacity={0.35} />}
 
-        {/* PS2-style HUD corner reticles */}
+        {/* 02-comic-art: Bold comic panel frame + subtle speedlines */}
+        {style.id === "02-comic-art" && (
+          <g>
+            <rect x="24" y="24" width="1032" height="1872" rx="18" fill="none" stroke={style.colors.ink} strokeWidth="10" />
+            <polygon points="0,1920 260,1620 340,1920" fill={style.colors.hero} opacity={0.14} />
+            <polygon points="1080,1920 800,1580 720,1920" fill="#F59E0B" opacity={0.18} />
+          </g>
+        )}
+
+        {/* 03-lego-style: Shaded colorful modular LEGO bricks + studded baseplate */}
+        {style.id === "03-lego-style" && (
+          <g>
+            {[
+              { x: 64, y: 1580, w: 220, h: 78, fill: "#DC2626", studs: 3 },
+              { x: 300, y: 1620, w: 160, h: 78, fill: "#2563EB", studs: 2 },
+              { x: 760, y: 1600, w: 240, h: 78, fill: "#FACC15", studs: 3 },
+            ].map((b, bi) => (
+              <g key={bi} opacity={0.85}>
+                {Array.from({ length: b.studs }).map((_, si) => (
+                  <rect
+                    key={si}
+                    x={b.x + 22 + si * 72}
+                    y={b.y - 16}
+                    width="44"
+                    height="18"
+                    rx="4"
+                    fill={b.fill}
+                    stroke="#0F172A"
+                    strokeWidth="3.5"
+                  />
+                ))}
+                <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="8" fill={b.fill} stroke="#0F172A" strokeWidth="4.5" />
+              </g>
+            ))}
+          </g>
+        )}
+
+        {/* 04-pixel-art: 8-bit stepped arcade frame & XP corner blocks */}
+        {style.id === "04-pixel-art" && (
+          <g stroke={style.colors.hero} strokeWidth="5" fill="none" opacity={0.75}>
+            <path d="M36,90 V36 H160 M920,36 H1044 V90 M36,1830 V1884 H160 M920,1884 H1044 V1830" />
+            <rect x="64" y="1760" width="22" height="22" fill={style.colors.hero} stroke="none" opacity={0.8} />
+            <rect x="94" y="1760" width="22" height="22" fill={style.colors.hero} stroke="none" opacity={0.55} />
+            <rect x="124" y="1760" width="22" height="22" fill={style.colors.hero} stroke="none" opacity={0.3} />
+          </g>
+        )}
+
+        {/* 05-chalkboard: Wooden school chalkboard border & chalk smudges */}
+        {style.id === "05-chalkboard" && (
+          <g>
+            <rect x="18" y="18" width="1044" height="1884" rx="14" fill="none" stroke="#8B5A2B" strokeWidth="26" />
+            <rect x="31" y="31" width="1018" height="1858" rx="6" fill="none" stroke="#5C3A1B" strokeWidth="4" />
+            <rect x="180" y="1854" width="74" height="14" rx="4" fill="#F5F2E8" opacity={0.75} />
+            <rect x="275" y="1856" width="52" height="12" rx="4" fill="#FACC15" opacity={0.85} />
+          </g>
+        )}
+
+        {/* 06-ps2-style: Retro 2004 console HUD corner reticles + REC telemetry */}
         {pat === "wireframe" && (
-          <g stroke={style.colors.hero} strokeWidth="3" fill="none" opacity={0.55}>
-            <path d="M56,140 L56,96 L100,96" />
-            <path d="M1024,140 L1024,96 L980,96" />
-            <path d="M56,1780 L56,1824 L100,1824" />
-            <path d="M1024,1780 L1024,1824 L980,1824" />
+          <g stroke={style.colors.hero} strokeWidth="3.5" fill="none" opacity={0.75}>
+            <path d="M50,150 L50,86 L120,86" />
+            <path d="M1030,150 L1030,86 L960,86" />
+            <path d="M50,1770 L50,1834 L120,1834" />
+            <path d="M1030,1770 L1030,1834 L960,1834" />
+            <circle cx="88" cy="1805" r="8" fill="#EF4444" stroke="none" />
+            <text x="108" y="1813" fill={style.colors.hero} stroke="none" fontFamily={MINIMAL_THEME.fonts.body} fontSize="22" fontWeight="700">
+              HUD // CAM-01
+            </text>
+          </g>
+        )}
+
+        {/* 07-flat-vector: Modern SaaS floating pastel bento shapes */}
+        {style.id === "07-flat-vector" && (
+          <g opacity={0.55}>
+            <circle cx="140" cy="1660" r="140" fill="#DBEAFE" />
+            <rect x="810" y="1520" width="210" height="210" rx="48" fill="#E0E7FF" transform="rotate(14 915 1625)" />
+          </g>
+        )}
+
+        {/* 09-cgi-motion: Top studio amber spotlight beam */}
+        {style.id === "09-cgi-motion" && (
+          <polygon points="340,0 740,0 980,1450 100,1450" fill={style.colors.hero} opacity={0.07} />
+        )}
+
+        {/* 10-explainer-3d: Isometric floating 3D cubes */}
+        {style.id === "10-explainer-3d" && (
+          <g opacity={0.85}>
+            <g transform="translate(115, 1620)">
+              <polygon points="0,-42 48,-16 0,10 -48,-16" fill="#A5B4FC" stroke={style.colors.ink} strokeWidth="2.5" />
+              <polygon points="-48,-16 0,10 0,66 -48,40" fill="#6366F1" stroke={style.colors.ink} strokeWidth="2.5" />
+              <polygon points="0,10 48,-16 48,40 0,66" fill="#4338CA" stroke={style.colors.ink} strokeWidth="2.5" />
+            </g>
+            <g transform="translate(945, 1590)">
+              <polygon points="0,-34 38,-13 0,8 -38,-13" fill="#C7D2FE" stroke={style.colors.ink} strokeWidth="2.5" />
+              <polygon points="-38,-13 0,8 0,52 -38,31" fill="#818CF8" stroke={style.colors.ink} strokeWidth="2.5" />
+              <polygon points="0,8 38,-13 38,31 0,52" fill="#4F46E5" stroke={style.colors.ink} strokeWidth="2.5" />
+            </g>
           </g>
         )}
       </svg>
