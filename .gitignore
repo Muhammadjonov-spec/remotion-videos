@@ -1,0 +1,42 @@
+# Dependencies & Virtual Environments
+node_modules/
+dist/
+*.tsbuildinfo
+.remotion/
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+
+# Runtime Cache, Inputs, Temporary Media & Outputs
+build/
+inputs/*
+!inputs/.gitkeep
+cache/*
+!cache/.gitkeep
+output/*
+!output/.gitkeep
+public/jobs/
+public/cache/*
+!public/cache/.gitkeep
+episodes/*/cache/
+episodes/.tmp/
+
+# OS Artifacts
+Thumbs.db
+[Dd]esktop.ini
+.DS_Store
+
+# Accidental root media
+*.mp4
+*.wav
+*.ogg
+*.m4a
