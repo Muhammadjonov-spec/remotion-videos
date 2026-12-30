@@ -121,6 +121,34 @@ const TOOLS: Tool[] = [
     },
   },
   {
+    name: "render_verification_stills",
+    description:
+      "Run --stills-only on an episode manifest to render cache/jobs/<slug>/still_*.png for visual verification before encoding MP4.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        slug: { type: "string", description: "Episode slug inside episodes/<slug>/episode.json" },
+        styleOverride: { type: "string", description: "Optional styleId override (01..10)" },
+        ttsVoice: { type: "string", description: "Optional Edge-TTS fallback voice if no voice file exists" },
+      },
+      required: ["slug"],
+    },
+  },
+  {
+    name: "render_final_reel",
+    description:
+      "Render final 1080x1920 30fps H.264 MP4 for an episode manifest (--concurrency=2) and optionally remove temporary stills cache.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        slug: { type: "string", description: "Episode slug inside episodes/<slug>/episode.json" },
+        styleOverride: { type: "string", description: "Optional styleId override (01..10)" },
+        cleanCache: { type: "boolean", description: "Remove temporary still_*.png / tts_raw.wav after render (default: true)" },
+      },
+      required: ["slug"],
+    },
+  },
+  {
     name: "analyze_style",
     description: "Inspect the base Style DNA JSON configuration used by MainComposition.",
     inputSchema: {
@@ -226,6 +254,61 @@ export async function createMcpServer(): Promise<Server> {
                 manifestPath,
                 phraseCount: manifest.phrases.length,
                 sceneCount: manifest.scenes.length,
+              },
+              null,
+              2
+            ),
+          },
+        ],
+      };
+    }
+
+    if (name === "render_verification_stills" || name === "render_final_reel") {
+      const a = (request.params.arguments || {}) as Record<string, unknown>;
+      const slug = sanitizeSlug(String(a.slug || "demo_episode"));
+      const styleOverride = String(a.styleOverride || "");
+      const ttsVoice = String(a.ttsVoice || "");
+      const cleanCache = a.cleanCache !== false;
+      const scriptPath = path.resolve(process.cwd(), "scripts", "run_reels_workflow.py");
+
+      const pyArgs = [scriptPath, "--episode", slug];
+      if (styleOverride) pyArgs.push("--style", styleOverride);
+      if (ttsVoice) pyArgs.push("--tts-voice", ttsVoice);
+
+      if (name === "render_verification_stills") {
+        pyArgs.push("--stills-only");
+      } else if (cleanCache) {
+        pyArgs.push("--clean-cache");
+      }
+
+      await execFileAsync(resolvePythonBin(), pyArgs, { cwd: process.cwd(), maxBuffer: 20 * 1024 * 1024 });
+
+      const cacheDir = path.resolve(process.cwd(), "cache", "jobs", slug);
+      const stills = fs.existsSync(cacheDir)
+        ? fs
+            .readdirSync(cacheDir)
+            .filter((f) => f.startsWith("still_") && f.endsWith(".png"))
+            .map((f) => path.join(cacheDir, f))
+        : [];
+      const propsPath = path.join(cacheDir, "props.json");
+      const props = fs.existsSync(propsPath) ? JSON.parse(fs.readFileSync(propsPath, "utf-8")) : {};
+      const outMp4 =
+        name === "render_final_reel"
+          ? path.resolve(process.cwd(), "output", `${slug}_${props.styleId || styleOverride || "08-minimal-line"}.mp4`)
+          : undefined;
+
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(
+              {
+                success: true,
+                slug,
+                mode: name === "render_verification_stills" ? "stills-only" : "mp4",
+                totalFrames: props.totalFrames,
+                stills,
+                outputMp4: outMp4 && fs.existsSync(outMp4) ? outMp4 : outMp4,
               },
               null,
               2
