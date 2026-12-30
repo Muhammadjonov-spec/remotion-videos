@@ -30,8 +30,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "src" / "voice"))
 
-from master_reels_voice import master_voice
-
 
 def load_styles() -> list[dict]:
     data = json.loads((ROOT / "src" / "dna" / "animation-styles.json").read_text(encoding="utf-8"))
@@ -347,6 +345,8 @@ def run_workflow(args):
         voice_input = job_cache_dir / "tts_raw.wav"
         print(f"[WORKFLOW] Synthesizing Uzbek TTS ({args.tts_voice})...")
         asyncio.run(synth_edge_tts_to_file(" ".join(phrases), voice_input, args.tts_voice))
+
+    from master_reels_voice import master_voice
 
     preset_path = ROOT / "src" / "dna" / "voice-style-preset.json"
     master_voice(voice_input, job_public_dir, preset_path, keep_ranges)

@@ -6,14 +6,16 @@
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
+    "mcp:build": "tsc",
+    "setup": "node -e \"const cp=require('child_process'); const win=process.platform==='win32'; cp.execSync(win?'powershell -ExecutionPolicy Bypass -File install.ps1':'bash install.sh',{stdio:'inherit'})\"",
     "remotion:preview": "remotion preview src/remotion/index.ts",
-    "remotion:render": "remotion render src/remotion/index.ts MainComposition output/latest.mp4",
-    "mcp:start": "ts-node src/mcp/server.ts",
+    "remotion:render": "remotion render src/remotion/index.ts StyledReelsWorkflow output/latest.mp4",
+    "mcp:start": "node dist/mcp/server.js",
     "service:start": "ts-node src/service/app.ts",
     "generate": "ts-node src/cli.ts",
-    "workflow:styles": "venv\\Scripts\\python.exe scripts/run_reels_workflow.py --list-styles",
-    "workflow:reels": "venv\\Scripts\\python.exe scripts/run_reels_workflow.py",
-    "workflow:ep": "venv\\Scripts\\python.exe scripts/run_reels_workflow.py --episode"
+    "workflow:styles": "node scripts/run-py.mjs scripts/run_reels_workflow.py --list-styles",
+    "workflow:reels": "node scripts/run-py.mjs scripts/run_reels_workflow.py",
+    "workflow:ep": "node scripts/run-py.mjs scripts/run_reels_workflow.py --episode"
   },
   "keywords": [
     "remotion",
