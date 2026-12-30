@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "flow-reels": {
+      "command": "node",
+      "args": ["/path/to/flow-reels-mcp/dist/src/mcp/server.js"],
+      "cwd": "/path/to/flow-reels-mcp"
+    }
+  }
+}

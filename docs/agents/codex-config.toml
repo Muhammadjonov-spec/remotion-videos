@@ -1,0 +1,7 @@
+# OpenAI Codex CLI MCP Configuration
+# Add this block to ~/.codex/config.toml (replacing the path with your local clone path)
+
+[mcp_servers.flow_reels]
+command = "node"
+args = ["dist/src/mcp/server.js"]
+cwd = "/path/to/flow-reels-mcp"
