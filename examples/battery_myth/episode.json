@@ -1,0 +1,66 @@
+{
+  "job": "battery_myth",
+  "styleId": "02-comic-art",
+  "topicTitle": "1% BATTERY MYTH",
+  "accountHandle": "@creator",
+  "voiceFile": "",
+  "keepRanges": "",
+  "phrases": [
+    "Why does your phone survive twenty minutes on 1% battery without dying?",
+    "It is not luck — phone makers intentionally hide a safety reserve below 1%.",
+    "Just like a car fuel light leaves emergency reserve in the tank, lithium batteries need a floor.",
+    "If a lithium-ion cell drops to true zero volts, chemical damage prevents it from ever charging again.",
+    "So 1% on screen is an early warning light, not true zero.",
+    "Subscribe for daily tech physics, send this to a friend who lives on 1%, and comment POWER for the full diagram!"
+  ],
+  "scenes": [
+    {
+      "id": "bm_01_hook",
+      "template": "s04_week1_zero",
+      "phraseRange": [0, 0],
+      "subtitle": "HIDDEN VOLTAGE BUFFER",
+      "statValue": "1%",
+      "title": "Why 1% lasts 20 minutes"
+    },
+    {
+      "id": "bm_02_reserve_gap",
+      "template": "s05_week2_gap",
+      "phraseRange": [1, 2],
+      "title": "Screen 1% hides real cell reserve",
+      "highlightWord": "reserve",
+      "rightLabel": "SAFETY GAP"
+    },
+    {
+      "id": "bm_03_diagram",
+      "template": "hybrid-diagram",
+      "phraseRange": [3, 3],
+      "title": "Why lithium batteries lock a floor",
+      "highlightWord": "floor",
+      "paths": [
+        { "d": "M180,680 L540,920 L860,940", "highlight": true, "delay": 0 },
+        { "d": "M540,920 Q680,1040 840,1240", "dashed": true, "delay": 6 }
+      ],
+      "nodes": [
+        { "x": 540, "y": 920, "label": "DISPLAY: 1%", "sublabel": "Safety buffer", "active": true, "delay": 2 },
+        { "x": 760, "y": 1190, "label": "TRUE 0.0V", "sublabel": "Cell damage risk", "active": false, "delay": 8 }
+      ]
+    },
+    {
+      "id": "bm_04_takeaway",
+      "template": "s14_circle_hold",
+      "phraseRange": [4, 4],
+      "title": "1% is a warning light, not true zero",
+      "highlightWord": "warning"
+    },
+    {
+      "id": "bm_05_cta",
+      "template": "s16_comment_cta",
+      "phraseRange": [5, 5],
+      "subtitle": "BATTERY PHYSICS",
+      "title": "Comment below:",
+      "rightLabel": "POWER",
+      "badgeText": "Get the battery care checklist",
+      "leftLabel": "SUBSCRIBE"
+    }
+  ]
+}
