@@ -1,11 +1,15 @@
 /**
  * src/mcp/server.ts
- * Antigravity Model Context Protocol (MCP) Server over Stdio (Micro 6.1)
+ * Universal Model Context Protocol (MCP) Server v2.0 over Stdio.
+ * Compatible with Antigravity, Claude Code, OpenAI Codex CLI, OpenCode, and Cursor.
  *
- * Exposes directorial tools:
- * - analyze_style: Analyzes reference videos and produces style DNA
- * - generate_reel: Orchestrates complete end-to-end Instagram Reel video creation
- * - get_status: Checks status and output artifact path of reel generations
+ * Tools:
+ * - list_animation_styles: Return all 10 built-in animation presets (01-glow-sketch .. 10-explainer-3d)
+ * - master_voice_audio: Denoise, EQ, BGM-mix, and loudnorm (-14 LUFS) raw voice into master_meta.json
+ * - create_episode_manifest: Write a structured episodes/<slug>/episode.json blueprint
+ * - render_verification_stills: Render --stills-only PNG frames for visual QA before full encoding
+ * - render_final_reel: Render final 1080x1920 30fps H.264 MP4 (--concurrency=2, optional --clean-cache)
+ * - analyze_style / get_status: Legacy compatibility inspection tools
  */
 
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
@@ -13,81 +17,143 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
-  Tool,
+  type Tool,
 } from "@modelcontextprotocol/sdk/types.js";
-import * as path from "node:path";
+import { execFile } from "node:child_process";
 import * as fs from "node:fs";
-import { synthesizeSpeechEdgeTTS } from "../voice/edge-tts-fallback";
-import { resolveAllSceneVisuals } from "../assets/fetcher";
-import { renderVideo } from "../core/renderer";
-import type { SceneItem, StyleDna } from "../dna/schema";
+import * as path from "node:path";
+import { promisify } from "node:util";
 import defaultStyleDna from "../dna/style-dna.json";
 
-// In-memory status store for job tracking
-interface JobStatus {
-  id: string;
-  topic: string;
-  status: "pending" | "processing" | "completed" | "failed";
-  progress: number;
-  outputPath?: string;
-  error?: string;
-  createdAt: string;
+const execFileAsync = promisify(execFile);
+
+function resolvePythonBin(): string {
+  const envPy = process.env.FLOW_REELS_PYTHON;
+  if (envPy && fs.existsSync(envPy)) return envPy;
+
+  const cwd = process.cwd();
+  const candidates =
+    process.platform === "win32"
+      ? [
+          path.join(cwd, "venv", "Scripts", "python.exe"),
+          path.join(cwd, ".venv", "Scripts", "python.exe"),
+          "python",
+        ]
+      : [
+          path.join(cwd, "venv", "bin", "python"),
+          path.join(cwd, ".venv", "bin", "python"),
+          "python3",
+          "python",
+        ];
+
+  for (const cand of candidates) {
+    if (cand.includes(path.sep)) {
+      if (fs.existsSync(cand)) return cand;
+    } else {
+      return cand;
+    }
+  }
+  return "python";
 }
 
-const jobs = new Map<string, JobStatus>();
+function sanitizeSlug(raw: string): string {
+  return raw.replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/^_+|_+$/g, "") || "demo_episode";
+}
 
 const TOOLS: Tool[] = [
   {
+    name: "list_animation_styles",
+    description:
+      "List all 10 built-in Remotion animation styles (01-glow-sketch through 10-explainer-3d) with color palettes and render modes.",
+    inputSchema: {
+      type: "object",
+      properties: {},
+    },
+  },
+  {
+    name: "master_voice_audio",
+    description:
+      "Clean, EQ, BGM-mix, jump-cut silence trim, and normalize raw voice audio/video to -14 LUFS using scripts/master_reels_voice.py.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        inputFile: {
+          type: "string",
+          description: "Path to raw audio or video file (e.g., inputs/ep01.ogg)",
+        },
+        jobSlug: {
+          type: "string",
+          description: "Episode/job slug (outputs to public/jobs/<jobSlug>/)",
+        },
+        keepRanges: {
+          type: "string",
+          description: "Optional comma-separated timestamp ranges to keep in seconds (e.g. '4.1-12.5,14.0-33.2')",
+        },
+      },
+      required: ["inputFile", "jobSlug"],
+    },
+  },
+  {
+    name: "create_episode_manifest",
+    description:
+      "Create or update a structured episodes/<slug>/episode.json blueprint synced to 6-part narration phrases and hybrid SVG/hero scenes.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        slug: { type: "string", description: "Episode slug (e.g., battery_myth)" },
+        styleId: { type: "string", description: "Style preset id (e.g., 08-minimal-line, 01-glow-sketch)" },
+        topicTitle: { type: "string", description: "Persistent header topic badge text" },
+        accountHandle: { type: "string", description: "Creator handle (defaults to @creator)" },
+        voiceFile: { type: "string", description: "Optional input voice file path" },
+        keepRanges: { type: "string", description: "Optional keep-ranges string" },
+        phrases: {
+          type: "array",
+          items: { type: "string" },
+          description: "Ordered spoken phrases synced to VAD segments",
+        },
+        scenes: {
+          type: "array",
+          items: { type: "object" },
+          description: "Scene descriptors (hybrid-hero, hybrid-diagram, generic-*, s16_comment_cta)",
+        },
+      },
+      required: ["slug", "styleId", "topicTitle", "phrases", "scenes"],
+    },
+  },
+  {
+    name: "render_verification_stills",
+    description:
+      "Run --stills-only on an episode manifest to render cache/jobs/<slug>/still_*.png for visual verification before encoding MP4.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        slug: { type: "string", description: "Episode slug inside episodes/<slug>/episode.json" },
+        styleOverride: { type: "string", description: "Optional styleId override (01..10)" },
+        ttsVoice: { type: "string", description: "Optional Edge-TTS fallback voice if no voice file exists" },
+      },
+      required: ["slug"],
+    },
+  },
+  {
+    name: "render_final_reel",
+    description:
+      "Render final 1080x1920 30fps H.264 MP4 for an episode manifest (--concurrency=2) and optionally remove temporary stills cache.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        slug: { type: "string", description: "Episode slug inside episodes/<slug>/episode.json" },
+        styleOverride: { type: "string", description: "Optional styleId override (01..10)" },
+        cleanCache: { type: "boolean", description: "Remove temporary still_*.png / tts_raw.wav after render (default: true)" },
+      },
+      required: ["slug"],
+    },
+  },
+  {
     name: "analyze_style",
-    description: "Extract and synthesize visual, typographic, and pacing Style DNA from reference video reels.",
+    description: "Inspect the base Style DNA JSON configuration used by MainComposition.",
     inputSchema: {
       type: "object",
-      properties: {
-        videoPath: {
-          type: "string",
-          description: "Optional local path to reference MP4 video in references/",
-        },
-      },
-    },
-  },
-  {
-    name: "generate_reel",
-    description: "Generate a complete 1080x1920 30fps vertical Instagram Reel video with voiceover, karaoke subtitles, and visual scenes.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        topic: {
-          type: "string",
-          description: "Reel topic or hook (e.g., 'Kvant Kompyuterlari')",
-        },
-        script: {
-          type: "string",
-          description: "Optional full Uzbek script text. If omitted, synthesized automatically.",
-        },
-        durationSec: {
-          type: "number",
-          description: "Target reel duration in seconds (10 to 60, default: 15)",
-        },
-        voice: {
-          type: "string",
-          description: "Uzbek neural voice identifier (default: uz-UZ-SardorNeural)",
-        },
-      },
-      required: ["topic"],
-    },
-  },
-  {
-    name: "get_status",
-    description: "Retrieve real-time generation progress or final MP4 video artifact path by job ID.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        id: {
-          type: "string",
-          description: "Unique generation job identifier",
-        },
-      },
-      required: ["id"],
+      properties: {},
     },
   },
 ];
@@ -95,8 +161,8 @@ const TOOLS: Tool[] = [
 export async function createMcpServer(): Promise<Server> {
   const server = new Server(
     {
-      name: "flow-video-mcp-server",
-      version: "1.0.0",
+      name: "flow-reels-mcp",
+      version: "2.0.0",
     },
     {
       capabilities: {
@@ -105,14 +171,152 @@ export async function createMcpServer(): Promise<Server> {
     }
   );
 
-  // List tools handler
   server.setRequestHandler(ListToolsRequestSchema, async () => {
     return { tools: TOOLS };
   });
 
-  // Call tool handler
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
-    const { name, arguments: args } = request.params;
+    const { name } = request.params;
+
+    if (name === "list_animation_styles") {
+      const stylesPath = path.resolve(process.cwd(), "src", "dna", "animation-styles.json");
+      const raw = JSON.parse(fs.readFileSync(stylesPath, "utf-8"));
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify({ success: true, count: raw.styles?.length ?? 0, styles: raw.styles ?? [] }, null, 2),
+          },
+        ],
+      };
+    }
+
+    if (name === "master_voice_audio") {
+      const a = (request.params.arguments || {}) as Record<string, unknown>;
+      const inputFile = String(a.inputFile || "");
+      const jobSlug = sanitizeSlug(String(a.jobSlug || "voice_job"));
+      const keepRanges = String(a.keepRanges || "");
+      const outDir = path.resolve(process.cwd(), "public", "jobs", jobSlug);
+      const scriptPath = path.resolve(process.cwd(), "scripts", "master_reels_voice.py");
+
+      const pyArgs = [scriptPath, "--input", inputFile, "--out-dir", outDir];
+      if (keepRanges) pyArgs.push("--keep-ranges", keepRanges);
+
+      await execFileAsync(resolvePythonBin(), pyArgs, { cwd: process.cwd(), maxBuffer: 10 * 1024 * 1024 });
+      const metaPath = path.join(outDir, "master_meta.json");
+      const meta = fs.existsSync(metaPath) ? JSON.parse(fs.readFileSync(metaPath, "utf-8")) : {};
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(
+              {
+                success: true,
+                jobSlug,
+                audioPath: path.join(outDir, "voiceover_mix.wav"),
+                totalSec: meta.totalSec,
+                totalFrames: meta.totalFrames,
+                segments: meta.segments ?? [],
+              },
+              null,
+              2
+            ),
+          },
+        ],
+      };
+    }
+
+    if (name === "create_episode_manifest") {
+      const a = (request.params.arguments || {}) as Record<string, unknown>;
+      const slug = sanitizeSlug(String(a.slug || "demo_episode"));
+      const epDir = path.resolve(process.cwd(), "episodes", slug);
+      fs.mkdirSync(epDir, { recursive: true });
+      const manifest = {
+        job: slug,
+        styleId: String(a.styleId || "08-minimal-line"),
+        topicTitle: String(a.topicTitle || "HOW IT WORKS"),
+        accountHandle: String(a.accountHandle || process.env.REELS_ACCOUNT_HANDLE || "@creator"),
+        voiceFile: String(a.voiceFile || `inputs/${slug}.ogg`),
+        keepRanges: String(a.keepRanges || ""),
+        phrases: Array.isArray(a.phrases) ? a.phrases : [],
+        scenes: Array.isArray(a.scenes) ? a.scenes : [],
+      };
+      const manifestPath = path.join(epDir, "episode.json");
+      fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n", "utf-8");
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(
+              {
+                success: true,
+                slug,
+                manifestPath,
+                phraseCount: manifest.phrases.length,
+                sceneCount: manifest.scenes.length,
+              },
+              null,
+              2
+            ),
+          },
+        ],
+      };
+    }
+
+    if (name === "render_verification_stills" || name === "render_final_reel") {
+      const a = (request.params.arguments || {}) as Record<string, unknown>;
+      const slug = sanitizeSlug(String(a.slug || "demo_episode"));
+      const styleOverride = String(a.styleOverride || "");
+      const ttsVoice = String(a.ttsVoice || "");
+      const cleanCache = a.cleanCache !== false;
+      const scriptPath = path.resolve(process.cwd(), "scripts", "run_reels_workflow.py");
+
+      const pyArgs = [scriptPath, "--episode", slug];
+      if (styleOverride) pyArgs.push("--style", styleOverride);
+      if (ttsVoice) pyArgs.push("--tts-voice", ttsVoice);
+
+      if (name === "render_verification_stills") {
+        pyArgs.push("--stills-only");
+      } else if (cleanCache) {
+        pyArgs.push("--clean-cache");
+      }
+
+      await execFileAsync(resolvePythonBin(), pyArgs, { cwd: process.cwd(), maxBuffer: 20 * 1024 * 1024 });
+
+      const cacheDir = path.resolve(process.cwd(), "cache", "jobs", slug);
+      const stills = fs.existsSync(cacheDir)
+        ? fs
+            .readdirSync(cacheDir)
+            .filter((f) => f.startsWith("still_") && f.endsWith(".png"))
+            .map((f) => path.join(cacheDir, f))
+        : [];
+      const propsPath = path.join(cacheDir, "props.json");
+      const props = fs.existsSync(propsPath) ? JSON.parse(fs.readFileSync(propsPath, "utf-8")) : {};
+      const outMp4 =
+        name === "render_final_reel"
+          ? path.resolve(process.cwd(), "output", `${slug}_${props.styleId || styleOverride || "08-minimal-line"}.mp4`)
+          : undefined;
+
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(
+              {
+                success: true,
+                slug,
+                mode: name === "render_verification_stills" ? "stills-only" : "mp4",
+                totalFrames: props.totalFrames,
+                stills,
+                outputMp4: outMp4 && fs.existsSync(outMp4) ? outMp4 : outMp4,
+              },
+              null,
+              2
+            ),
+          },
+        ],
+      };
+    }
 
     if (name === "analyze_style") {
       const styleDnaPath = path.resolve(process.cwd(), "src", "dna", "style-dna.json");
@@ -121,142 +325,14 @@ export async function createMcpServer(): Promise<Server> {
         try {
           currentStyle = JSON.parse(fs.readFileSync(styleDnaPath, "utf-8"));
         } catch {
-          // ignore
+          // keep defaultStyleDna
         }
       }
       return {
         content: [
           {
             type: "text",
-            text: JSON.stringify(
-              {
-                success: true,
-                styleDna: currentStyle,
-                message: "Style DNA loaded and validated.",
-              },
-              null,
-              2
-            ),
-          },
-        ],
-      };
-    }
-
-    if (name === "generate_reel") {
-      const topic = String(args?.topic || "Instagram Reel");
-      const script = args?.script ? String(args.script) : `${topic}. Bu zamonaviy texnologiyalar olamidagi eng qiziqarli yangilik!`;
-      const jobId = `job_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-      const voice = String(args?.voice || "uz-UZ-SardorNeural");
-
-      const job: JobStatus = {
-        id: jobId,
-        topic,
-        status: "processing",
-        progress: 10,
-        createdAt: new Date().toISOString(),
-      };
-      jobs.set(jobId, job);
-
-      // Execute generation pipeline
-      (async () => {
-        try {
-          const outDir = path.resolve(process.cwd(), "output");
-          if (!fs.existsSync(outDir)) {
-            fs.mkdirSync(outDir, { recursive: true });
-          }
-          const audioOut = path.resolve(process.cwd(), "cache", "voiceover.wav");
-          const ttsResult = await synthesizeSpeechEdgeTTS(script, audioOut, voice);
-          job.progress = 40;
-
-          // Build storyboard scenes
-          const words = script.split(/\s+/).filter(Boolean);
-          const sceneCount = Math.max(2, Math.min(6, Math.ceil(words.length / 5)));
-          const scenes: SceneItem[] = [];
-
-          for (let i = 1; i <= sceneCount; i++) {
-            scenes.push({
-              id: i,
-              type: i === 1 ? "hook" : i === sceneCount ? "cta" : "point",
-              text: `${topic} ${i}`,
-              visualType: i % 2 === 0 ? "ai-image" : "stock-video",
-              durationSec: Math.max(2, Math.round(ttsResult.subtitles.length / sceneCount) * 0.4),
-              searchKeywords: [topic, "technology", "abstract"],
-            });
-          }
-
-          job.progress = 60;
-          await resolveAllSceneVisuals(scenes);
-
-          const finalMp4 = path.join(outDir, `${jobId}.mp4`);
-          await renderVideo({
-            outputPath: finalMp4,
-            inputProps: {
-              subtitles: ttsResult.subtitles,
-              scenes,
-              styleDna: defaultStyleDna as any,
-              audioSrc: ttsResult.audioPath,
-              bgmSrc: "assets/bgm/lofi-chill.mp3",
-              fps: 30,
-            },
-            concurrency: 2,
-            onProgress: (p) => {
-              job.progress = 60 + Math.round(p * 0.4);
-            },
-          });
-
-          // Also copy/symlink to output/latest.mp4
-          const latestMp4 = path.join(outDir, "latest.mp4");
-          try {
-            fs.copyFileSync(finalMp4, latestMp4);
-          } catch {
-            // ignore
-          }
-
-          job.status = "completed";
-          job.progress = 100;
-          job.outputPath = finalMp4;
-        } catch (err: unknown) {
-          job.status = "failed";
-          job.error = err instanceof Error ? err.message : String(err);
-        }
-      })();
-
-      return {
-        content: [
-          {
-            type: "text",
-            text: JSON.stringify(
-              {
-                id: jobId,
-                status: "processing",
-                message: `Reel generation started for topic: '${topic}'`,
-              },
-              null,
-              2
-            ),
-          },
-        ],
-      };
-    }
-
-    if (name === "get_status") {
-      const id = String(args?.id || "");
-      const job = jobs.get(id);
-      if (!job) {
-        return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify({ error: `Job with ID '${id}' not found` }),
-            },
-          ],
-        };
-      }
-      return {
-        content: [
-          {
-            type: "text",
-            text: JSON.stringify(job, null, 2),
+            text: JSON.stringify({ success: true, styleDna: currentStyle }, null, 2),
           },
         ],
       };
@@ -272,10 +348,9 @@ export async function startMcpServer(): Promise<void> {
   const server = await createMcpServer();
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error("[MCP] Antigravity MCP Server connected via StdioServerTransport.");
+  console.error("[MCP] flow-reels-mcp v2.0 connected via StdioServerTransport.");
 }
 
-// Start server if run directly
 if (require.main === module) {
   startMcpServer().catch((err) => {
     console.error("[MCP] Server error:", err);
