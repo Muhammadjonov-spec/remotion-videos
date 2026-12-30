@@ -40,11 +40,11 @@
       "highlightWord": "floor",
       "paths": [
         { "d": "M180,680 L540,920 L860,940", "highlight": true, "delay": 0 },
-        { "d": "M540,920 Q720,1040 860,1220", "dashed": true, "delay": 8 }
+        { "d": "M540,920 Q680,1040 840,1240", "dashed": true, "delay": 6 }
       ],
       "nodes": [
-        { "x": 540, "y": 920, "label": "DISPLAY: 1%", "sublabel": "Protected safety cutoff", "active": true, "delay": 4 },
-        { "x": 800, "y": 1200, "label": "TRUE 0.0V", "sublabel": "Permanent cell damage", "active": false, "delay": 12 }
+        { "x": 540, "y": 920, "label": "DISPLAY: 1%", "sublabel": "Safety buffer", "active": true, "delay": 2 },
+        { "x": 760, "y": 1190, "label": "TRUE 0.0V", "sublabel": "Cell damage risk", "active": false, "delay": 8 }
       ]
     },
     {
