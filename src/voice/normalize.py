@@ -15,13 +15,14 @@ Gracefully creates a clean baseline speaker sample if input is missing.
 import os
 import sys
 import math
+import shutil
 import struct
 import argparse
 import subprocess
+import tempfile
 from pathlib import Path
 
-# Force all Python caches to D: drive
-os.environ.setdefault("PYTHONPYCACHEPREFIX", "D:/caches/pycache")
+os.environ.setdefault("PYTHONPYCACHEPREFIX", str(Path(tempfile.gettempdir()) / "flow_reels_pycache"))
 
 def find_ffmpeg_binary() -> str:
     """Locate ffmpeg binary in environment, Remotion node_modules, or PATH."""
