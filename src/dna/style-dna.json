@@ -1,0 +1,34 @@
+{
+  "version": "1.0.0",
+  "pacing": {
+    "averageShotDurationSec": 2.1,
+    "cutsPerMinute": 28.57,
+    "cutOnBeats": true
+  },
+  "typography": {
+    "fontFamily": "Montserrat-Black",
+    "primaryColor": "#FFFFFF",
+    "highlightColor": "#FFDD00",
+    "strokeColor": "#000000",
+    "strokeWidthPx": 2,
+    "fontSizePx": 72,
+    "animation": "pop",
+    "wordsPerLine": 3
+  },
+  "colorPalette": {
+    "primary": "#FFDD00",
+    "secondary": "#00E5FF",
+    "accent": "#FF0055",
+    "background": "#0D0D11"
+  },
+  "audioProfile": {
+    "bgmGenre": "Tech Phonk",
+    "bgmVolumeDucked": 0.15,
+    "bgmVolumeNormal": 0.5,
+    "sfxTriggers": {
+      "onCut": "whoosh",
+      "onHighlight": "pop",
+      "onHook": "riser"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "name": "reels-close-mic-dark-tech-v1",
+  "description": "Reusable Reels voice mastering preset matched to kerakli ovoz foni.mp4: clean denoised close-mic EQ, 3.5:1 broadcast compression, jump-cut pause tightening, and ducked 112 BPM dark-tech BGM at -14 LUFS.",
+  "sampleRate": 48000,
+  "noiseReduction": {
+    "highpassHz": 85.0,
+    "propDecrease": 0.78,
+    "noiseProfileDurationSec": 0.8
+  },
+  "eq": [
+    { "type": "bell", "freqHz": 105.0, "gainDb": -2.4, "q": 0.9 },
+    { "type": "bell", "freqHz": 290.0, "gainDb": -2.2, "q": 1.1 },
+    { "type": "bell", "freqHz": 1700.0, "gainDb": 3.6, "q": 0.85 },
+    { "type": "bell", "freqHz": 4200.0, "gainDb": -2.8, "q": 0.9 },
+    { "type": "trebleShelf", "freqHz": 6000.0, "gainDb": -5.0, "q": 0.707 }
+  ],
+  "dynamics": {
+    "gateThresholdDb": -42.0,
+    "compressorThresholdDb": -22.0,
+    "compressorRatio": 3.5
+  },
+  "pauses": {
+    "leadInMs": 140,
+    "intraPhraseMs": 85,
+    "interBeatMs": 165,
+    "tailHoldMs": 1100
+  },
+  "bgm": {
+    "bpm": 112.0,
+    "lowpassHz": 4200.0,
+    "highpassHz": 45.0,
+    "idleLevel": 0.16,
+    "duckedLevel": 0.075
+  },
+  "loudnorm": {
+    "integratedLufs": -14.0,
+    "truePeakDb": -1.0,
+    "lra": 9.0
+  }
+}
