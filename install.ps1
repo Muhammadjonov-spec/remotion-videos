@@ -1,6 +1,6 @@
 $ErrorActionPreference = "Stop"
 
-Write-Host "[flow-reels-mcp] Installing Node & Python dependencies for Windows..."
+Write-Host "[remotion-videos] Installing Node & Python dependencies for Windows..."
 
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
     throw "Node.js (>= 18) is required. Install from https://nodejs.org/"
@@ -27,4 +27,4 @@ if (-not (Test-Path "venv")) {
 node scripts\generate_minimal_sfx.js
 npm run build
 
-Write-Host "[flow-reels-mcp] Setup complete! Run: npm run workflow:styles"
+Write-Host "[remotion-videos] Setup complete! Run: npm run workflow:styles"

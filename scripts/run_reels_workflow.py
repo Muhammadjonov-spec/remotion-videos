@@ -365,7 +365,7 @@ def run_workflow(args):
     else:
         scenes = build_auto_scenes(phrases, aligned_segs, total_frames, fps=fps)
 
-    default_handle = os.environ.get("REELS_ACCOUNT_HANDLE", "@creator")
+    default_handle = os.environ.get("REELS_ACCOUNT_HANDLE", "@muhammadjonov.tech")
     topic_title = args.topic_title or str(episode_cfg.get("topicTitle") or "")
     account = args.account if args.account else str(episode_cfg.get("accountHandle") or default_handle)
 
@@ -432,7 +432,7 @@ def main():
     parser.add_argument("--phrases-file", default="", help="JSON array of spoken phrases matching voice segments")
     parser.add_argument("--scenes-json", default="", help="Optional custom scenes JSON array")
     parser.add_argument("--topic-title", default="", help="Persistent top topic header shown across the Reel")
-    parser.add_argument("--account", default="", help="Account handle shown in top header (defaults to episode.json or REELS_ACCOUNT_HANDLE or @creator)")
+    parser.add_argument("--account", default="", help="Account handle shown in top header (defaults to episode.json or REELS_ACCOUNT_HANDLE or @muhammadjonov.tech)")
     parser.add_argument("--tts-voice", default=os.environ.get("REELS_TTS_VOICE", "en-US-AndrewNeural"), help="Edge-TTS fallback voice if no --voice-file (e.g. en-US-AndrewNeural, uz-UZ-SardorNeural)")
     parser.add_argument("--stills-only", action="store_true", help="Render verification stills without encoding full MP4")
     parser.add_argument("--clean-cache", action="store_true", help="Remove temporary still_*.png / tts_raw.wav after MP4 render")

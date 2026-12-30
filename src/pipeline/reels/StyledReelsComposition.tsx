@@ -72,7 +72,7 @@ export type StyledReelsProps = z.infer<typeof StyledReelsSchema>;
 export const StyledReelsComposition: React.FC<StyledReelsProps> = ({
   styleId,
   topicTitle,
-  accountHandle = "@creator",
+  accountHandle = "@muhammadjonov.tech",
   scenes,
   words,
   speechEnvelope,

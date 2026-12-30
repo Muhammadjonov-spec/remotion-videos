@@ -1,4 +1,4 @@
-Create a new short vertical video episode end-to-end using `flow-reels-mcp`:
+Create a new short vertical video episode end-to-end using `remotion-videos`:
 
 1. Read `.agents/skills/reel-maker/SKILL.md`, `design-mixer/SKILL.md`, and `viral-consultant/SKILL.md`.
 2. Call MCP `list_animation_styles` (or `npm run workflow:styles`) and choose the cleanest `styleId` for the topic.

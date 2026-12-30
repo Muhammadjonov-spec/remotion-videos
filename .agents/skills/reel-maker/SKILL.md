@@ -5,7 +5,7 @@ description: Make a short vertical 1080x1920 30fps video end to end in this Remo
 
 # Reel Maker (Flow Videos Pipeline Edition)
 
-Mavzu, tayyor ssenariy yoki ovoz faylidan tayyor Instagram Reels (`1080×1920`, `30fps`, `-14 LUFS`) yasashning to‘liq ish tartibi. Ushbu skill [scripts/run_reels_workflow.py](file:///d:/flow_videos/create_test/scripts/run_reels_workflow.py), [scripts/master_reels_voice.py](file:///d:/flow_videos/create_test/scripts/master_reels_voice.py) va `StyledReelsWorkflow` Remotion kompozitsiyasi bilan to‘g‘ridan-to‘g‘ri ishlaydi.
+Mavzu, tayyor ssenariy yoki ovoz faylidan tayyor Instagram Reels (`1080×1920`, `30fps`, `-14 LUFS`) yasashning to‘liq ish tartibi. Ushbu skill [scripts/run_reels_workflow.py](scripts/run_reels_workflow.py), [scripts/master_reels_voice.py](scripts/master_reels_voice.py) va `StyledReelsWorkflow` Remotion kompozitsiyasi bilan to‘g‘ridan-to‘g‘ri ishlaydi.
 
 Qo‘shimcha hamkor skillar: `design-mixer` (slayd rejasi), `real-sound` (audio/litsenziya nazorati), `viral-consultant` (chiqishdan oldingi tanqidiy audit), `remotion-motion-graphics` & `explainer-video` (motion sifati).
 
@@ -15,7 +15,7 @@ Qo‘shimcha hamkor skillar: `design-mixer` (slayd rejasi), `real-sound` (audio/
 - **10 ta vizual uslub (`--style`):** `01-glow-sketch` .. `10-explainer-3d` (`python scripts/run_reels_workflow.py --list-styles`) — AI-default shablonlardan deyarli foydalanilmaydi.
 - **Ovoz mastering standarti:** `src/dna/voice-style-preset.json` (`reels-close-mic-dark-tech-v1`), `-14 LUFS`, true peak `<= -1 dBTP`. Foydalanuvchi ovozi asosiy; shoshilinchda `uz-UZ-SardorNeural` (Edge-TTS).
 - **Tashqi API taqiqi:** Paid Gemini/OpenAI API yo‘q, foydalanuvchi ovozi tashqi bulutga yuborilmaydi.
-- **Akkaunt belgisi va sarlavha:** Har bir videoda tepada doimiy **Mavzu Sarlavhasi (`topicTitle`)** + `@creator` xavfsiz zonada ko‘rinadi (`bottom ~300px`, `right ~140px`, `top ~120px` dan bo‘sh).
+- **Akkaunt belgisi va sarlavha:** Har bir videoda tepada doimiy **Mavzu Sarlavhasi (`topicTitle`)** + `@muhammadjonov.tech` xavfsiz zonada ko‘rinadi (`bottom ~300px`, `right ~140px`, `top ~120px` dan bo‘sh).
 - **0-kadr va 2–8s qoidasi (real statistika asosida):**
   - `frame = 0` hech qachon bo‘sh/`0%` fade-in dan boshlanmaydi: kadr 0 dan tayyor sarlavha va ko‘zga tashlanadigan vizual ko‘rinishi shart.
   - `0:02–0:08` oralig‘ini sekin kirish bilan cho‘zma — eng qiziq fakt, natija yoki sir aynan `2–7` soniyada ochilsin.
@@ -58,12 +58,12 @@ Ishni boshlashdan oldin javobi noma’lum bo‘lganlarini so‘ra: uslub (`01–
 - **Har fikrga bitta tasvir, 12–16+ mikro-sahna (~1.8–2.4 s/sahna).** Faqat quruq matndan iborat zerikarli slayd yo‘q; har kadr 1-kadrdan harakatlanadi (spring, draw-on, parallax, counter).
 - Taglavha, sarlavha va karta bir-birini hamda Instagram Reels pastki (`~300px`) / o‘ng (`~140px`) UI tugmalarini yopmasin.
 - Tezkor ishga tushirish:
-```powershell
-d:\flow_videos\create_test\venv\Scripts\python.exe d:\flow_videos\create_test\scripts\run_reels_workflow.py `
+```bash
+npm run workflow:reels -- `
   --job <job_nomi> `
   --style <01-10_styleId> `
-  --voice-file inputs\<ovoz_fayli> `
-  --phrases-file cache\jobs\<job_nomi>\phrases.json `
+  --voice-file inputs/<ovoz_fayli> `
+  --phrases-file cache/jobs/<job_nomi>/phrases.json `
   --stills-only
 ```
 - `--stills-only` natijasidagi barcha `cache/jobs/<job>/still_*.png` fayllarini **`read_file` bilan ko‘zdan kechir**, kesishish/overflow/kontrast xatosi bo‘lsa tuzat, shundan keyingina `--stills-only` siz to‘liq `.mp4` render qil (`--concurrency=2`).

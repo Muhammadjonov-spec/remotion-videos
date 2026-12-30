@@ -53,7 +53,7 @@ export const defaultStyledReelsProps: StyledReelsProps = {
   totalFrames: 180,
   styleId: "08-minimal-line",
   topicTitle: "HOW IT WORKS",
-  accountHandle: "@creator",
+  accountHandle: "@muhammadjonov.tech",
   audioSrc: "",
   scenes: [
     {

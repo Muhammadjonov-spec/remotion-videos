@@ -10,7 +10,7 @@ Sen eshita olmaydigan filmning ovoz rejissyorisan: hamma narsani o‘lchov (`LUF
 ## Loyiha sozlamalari (avtomatik qo‘llanadi)
 - **Ovoz turi:** Foydalanuvchining real yozgan ovozi (`inputs/*`) yoki fallback `uz-UZ-SardorNeural`
 - **Audio rejimi (2 ta rasmiy yo‘l):**
-  - **A-yo‘l (Offline local pipeline — asosiy):** [scripts/master_reels_voice.py](file:///d:/flow_videos/create_test/scripts/master_reels_voice.py) (`src/dna/voice-style-preset.json`: `85 Hz` highpass, STFT spectral denoise, close-mic EQ, `3.5:1` kompressor, `112 BPM` ducked dark-tech BGM) + minimal SFX ([scripts/generate_minimal_sfx.js](file:///d:/flow_videos/create_test/scripts/generate_minimal_sfx.js): `tick.wav`, `dot-pop.wav`, `paper-whoosh.wav`, `turn-chime.wav`).
+  - **A-yo‘l (Offline local pipeline — asosiy):** [scripts/master_reels_voice.py](scripts/master_reels_voice.py) (`src/dna/voice-style-preset.json`: `85 Hz` highpass, STFT spectral denoise, close-mic EQ, `3.5:1` kompressor, `112 BPM` ducked dark-tech BGM) + minimal SFX ([scripts/generate_minimal_sfx.js](scripts/generate_minimal_sfx.js): `tick.wav`, `dot-pop.wav`, `paper-whoosh.wav`, `turn-chime.wav`).
   - **B-yo‘l (Tashqi real audio / foydalanuvchi musiqasi):** Foydalanuvchi bergan yoki ochiq litsenziyali (`CC0`, `CC BY`) real tovush va musiqa treklar.
 - **Platforma va nishon daraja:** Instagram Reels (`-14.0 LUFS`, true peak `<= -1.0 dBTP`, `48 kHz`).
 - **O‘lchov cheklovi:** Loyihadagi Remotion bundled `ffmpeg.exe` da `ebur128` filtri yo‘q — balandlikni doim ikki bosqichli `loudnorm` JSON va Python `wave`/`numpy` RMS-peak tekshiruvi bilan o‘lcha.

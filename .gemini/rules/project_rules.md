@@ -5,7 +5,7 @@ Har qanday agent ushbu loyihada ishlayotganda quyidagi qat'iy talablarga amal qi
 ## 1. Asosiy Yo'nalish va Arxitektura
 - Loyiha Instagram Reels (`1080x1920`, `9:16`, `30fps`) formatidagi o‘zbekcha videolarni avtomatik tarzda ishlab chiqarishga mo‘ljallangan.
 - Asosiy renderlash dvigateli: **Node.js + TypeScript + Remotion v4** (`StyledReelsWorkflow`, `MinimalLineReels30s`, `MainComposition`).
-- Kanal akkaunti: `@creator` (tepada doimiy **Mavzu Sarlavhasi + `@creator`** xavfsiz zonada ko‘rinadi).
+- Kanal akkaunti: `@muhammadjonov.tech` (tepada doimiy **Mavzu Sarlavhasi + `@muhammadjonov.tech`** xavfsiz zonada ko‘rinadi).
 - **Gibrid vizual qoidasi (Best Way):** Barcha kadrlarni AI rasmdan yasash taqiqlanadi — har videoda faqat **`1–3` ta Hero rasm** (`image-generator`, Remotion uslubi foniga mos palitrada: masalan `08-minimal-line` uchun `#F6F2EA`, `01-glow-sketch` uchun `#0B1120`) hissiyot/kirish yoki murakkab anatomik kesma uchun olinadi; asosiy **mexanizm (`7–24s`) va CTA (`24–33s`)** esa toza Remotion (`01–10`) vektor chizmalari, diagrammalar va signal nurlari bilan ishlanadi.
 - **6 qismli o‘qish formati (`~33s`, `~82–94` so‘z):** `1. Hook (0–4s)` → `2. Qiziqtirish (4–7s)` → `3. Taqqoslash/Kirish (7–13s)` → `4. Asosiy sir (13–21s)` → `5. Xulosa (21–24s)` → `6. CTA: Obuna + Share + Kalit so‘z (24–33s)`. 2-qism kirish iborasi va 6-qism CTA har epizodda turlicha, shablonsiz bo‘ladi.
 - Asosiy ovoz dvigateli: **Foydalanuvchi real ovozi** + lokal Python DSP mastering ([scripts/master_reels_voice.py](scripts/master_reels_voice.py), [src/dna/voice-style-preset.json](src/dna/voice-style-preset.json)); ovoz berilmasa lokal `uz-UZ-SardorNeural` (Edge-TTS) fallback ishlaydi.

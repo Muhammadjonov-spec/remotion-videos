@@ -34,8 +34,8 @@ function resolveMediaSrc(rawSrc: string): string {
     relPath = relPath.split("/public/")[1] || relPath;
   } else if (relPath.startsWith("public/")) {
     relPath = relPath.slice("public/".length);
-  } else if (relPath.includes("create_test/")) {
-    relPath = relPath.split("create_test/")[1] || relPath;
+  } else if (relPath.startsWith("/")) {
+    relPath = relPath.slice(1);
   }
   relPath = relPath.replace(/^\/+/, "");
   return staticFile(relPath);
