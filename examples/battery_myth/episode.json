@@ -1,6 +1,6 @@
 {
   "job": "battery_myth",
-  "styleId": "08-minimal-line",
+  "styleId": "05-chalkboard",
   "topicTitle": "1% BATTERY MYTH",
   "accountHandle": "@creator",
   "voiceFile": "",
@@ -16,21 +16,19 @@
   "scenes": [
     {
       "id": "bm_01_hook",
-      "template": "generic-stat",
+      "template": "s04_week1_zero",
       "phraseRange": [0, 0],
-      "subtitle": "HIDDEN BUFFER",
+      "subtitle": "HIDDEN VOLTAGE BUFFER",
       "statValue": "1%",
-      "title": "Why 1% lasts 20 minutes",
-      "highlightWord": "1%"
+      "title": "Why 1% lasts 20 minutes"
     },
     {
-      "id": "bm_02_contrast",
-      "template": "generic-contrast",
+      "id": "bm_02_reserve_gap",
+      "template": "s05_week2_gap",
       "phraseRange": [1, 2],
-      "title": "What 1% actually means",
-      "highlightWord": "actually",
-      "leftLabel": "Screen: 1%",
-      "rightLabel": "Real Cell: ~3.2V Buffer"
+      "title": "Screen 1% hides real cell reserve",
+      "highlightWord": "reserve",
+      "rightLabel": "SAFETY GAP"
     },
     {
       "id": "bm_03_diagram",
@@ -49,10 +47,9 @@
     },
     {
       "id": "bm_04_takeaway",
-      "template": "generic-headline",
+      "template": "s14_circle_hold",
       "phraseRange": [4, 4],
-      "subtitle": "KEY TAKEAWAY",
-      "title": "1% is an early warning light, not true zero",
+      "title": "1% is a warning light, not true zero",
       "highlightWord": "warning"
     },
     {
