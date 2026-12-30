@@ -17,8 +17,9 @@ Certain external packages and agent skills referenced or installed via package m
 - `numpy` — **BSD-3-Clause / MIT / 0BSD License**
 - `edge-tts` — **LGPL-3.0 License** *(invoked optionally as an external TTS tool; not vendored or modified)*
 
-## 4. Bundled Media & Sound Effects
+## 4. Bundled Media, Fonts & Sound Effects
 - Minimal SFX (`tick.wav`, `dot-pop.wav`, `paper-whoosh.wav`, `turn-chime.wav`) and background music synth beds are **100% procedurally generated** locally (`scripts/generate_minimal_sfx.js` and `scripts/master_reels_voice.py`) with zero third-party copyrighted audio samples.
+- Bundled Google Fonts (`public/assets/fonts/Inter-Bold.ttf`, `Montserrat-Black.ttf`) are licensed under the **SIL Open Font License 1.1 (OFL-1.1)**.
 
 ## 5. Agent Skills (`.agents/skills/`)
 - Original project workflow skills (`reel-maker`, `design-mixer`, `viral-consultant`, `real-sound`, `meme-story`) are adapted for open-source MIT usage within this project.
